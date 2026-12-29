@@ -17,6 +17,10 @@ export const STARTING_TOWNS: {value: string, label:string}[] = [
 export const PARTY_ROLES: string[] = ['Face','Negotiator','DPS','Healing','Tank','Stealth','Thief']
 export const ROLE_ORDINALITY: string[] = ['Primary','Secondary','Tertiary','Emergency']
 
+export const MISSION_TYPES: string[] = ['Stealth','Diplomacy','Intrigue','Puzzle','Investigation','Combat','Exploration']
+
+export const CHARACTER_CLASSES: string[] = ['Artificer','Barbarian','Bard','Cleric','Druid','Fighter','Monk','Paladin','Ranger','Rogue','Sorcerer','Warlock','Wizard']
+
 
 // export interface Character extends Entity {
 //     id: number;
@@ -32,12 +36,13 @@ export const ROLE_ORDINALITY: string[] = ['Primary','Secondary','Tertiary','Emer
 export type Character = {
   id: number;
   name: string;
-  characterType: CharacterType;
+  CharacterType: CharacterType;
   ClassLevels: Record<string, number>; // {class: level}
-  preferredMissions?: Record<string, string>; // {rankingNumber: missionType}
-  partyRoles?: Record<string, string>; // {rankString: roleString}
-  hometown?: string;
-  starting_town?: string;
+  PreferredMissions?: Record<string, string>; // {rankingNumber: missionType}
+  PartyRoles?: Record<string, string>; // {rankString: roleString}
+  Hometown?: string;
+  StartingTown?: string;
+  OwnerUserId?: number | null;
 };
 
 export type CharacterDraft = Omit<Character, 'id'>;

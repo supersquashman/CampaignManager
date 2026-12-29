@@ -62,7 +62,7 @@ function PairList({ title, entries }: { title: string; entries?: Record<string, 
       <ul class="pair-list">
         {pairs.map(([label, value]) => (
           <li key={label}>
-            <span class="pair-label">{label}</span>
+            <span class="pair-label">{label}:</span>
             <span class="pair-value">{value}</span>
           </li>
         ))}
@@ -72,7 +72,7 @@ function PairList({ title, entries }: { title: string; entries?: Record<string, 
 }
 
 export function CharacterModal({ character, onClose }: { character: Character; onClose: () => void }) {
-  const missions = rankedMissions(character.preferredMissions);
+  const missions = rankedMissions(character.PreferredMissions);
 
   return (
     <Modal onClose={onClose}>
@@ -80,31 +80,32 @@ export function CharacterModal({ character, onClose }: { character: Character; o
       <p class="card-meta">{describeClasses(character.ClassLevels)}</p>
 
       <div class="modal-cols">
-        {character.hometown && (
+        {character.Hometown && (
           <Section title="Hometown">
-            <p>{character.hometown}</p>
+            <p>{character.Hometown}</p>
           </Section>
         )}
-        {character.starting_town && (
+        {character.StartingTown && (
           <Section title="Starting town">
-            <p>{character.starting_town}</p>
+            <p>{character.StartingTown}</p>
           </Section>
         )}
       </div>
 
       {/* <PairList title="Class levels" entries={character.ClassLevels} /> */}
+      <PairList title="Preferred Mission" entries={character.PreferredMissions}/>
 
-      {!!missions.length && (
-        <Section title="Preferred missions">
+      {/* {!!missions.length && ( */}
+        {/* <Section title="Preferred missions">
           <ol class="ranked-list">
             {missions.map((missionType, position) => (
               <li key={position}>{missionType}</li>
             ))}
           </ol>
-        </Section>
-      )}
+        </Section> */}
+      {/* )} */}
 
-      <PairList title="Party roles" entries={character.partyRoles} />
+      <PairList title="Party roles" entries={character.PartyRoles} />
     </Modal>
   );
 }

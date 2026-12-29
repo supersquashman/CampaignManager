@@ -45,13 +45,14 @@ type Character struct {
 	ID            int            `json:"id"`
 	Name          string         `json:"name"`
 	ClassLevels   map[string]int `json:"ClassLevels"`
-	CharacterType CharacterType  `json:"characterType"`
+	CharacterType CharacterType  `json:"CharacterType"`
 	// PreferredMissions string `json:"PreferredMissions"`
 	// PartyRoles        string `json:"PartyRoles"`
 	PreferredMissions map[string]any `json:"PreferredMissions"`
 	PartyRoles        map[string]any `json:"PartyRoles"`
-	Hometown          string         `json:"hometown,omitempty"`
-	StartingTown      string         `json:"starting_town,omitempty"`
+	Hometown          string         `json:"Hometown,omitempty"`
+	StartingTown      string         `json:"StartingTown,omitempty"`
+	OwnerUserID       *int           `json:"OwnerUserId"` // nil = unowned (only admins can change it)
 }
 
 // validate trims input in place and reports per-field problems.

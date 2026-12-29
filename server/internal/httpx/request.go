@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/http"
 
+	"campaign/internal/apperror"
 	"campaign/internal/validation"
 )
 
@@ -17,11 +18,20 @@ func DecodeJSON(writer http.ResponseWriter, request *http.Request, target any) e
 	return decoder.Decode(target)
 }
 
-// WriteFailure answers 422 with per-field messages for validation problems, otherwise 500.
+// WriteFailure answers 422 with per-field messages for validation problems,
+// 404/403 for the apperror sentinels, otherwise 500.
 func WriteFailure(writer http.ResponseWriter, failure error) {
 	var problems validation.Problems
 	if errors.As(failure, &problems) {
 		JSON(writer, http.StatusUnprocessableEntity, map[string]any{"errors": problems})
+		return
+	}
+	if errors.Is(failure, apperror.ErrNotFound) {
+		Error(writer, http.StatusNotFound, failure.Error())
+		return
+	}
+	if errors.Is(failure, apperror.ErrForbidden) {
+		Error(writer, http.StatusForbidden, failure.Error())
 		return
 	}
 	log.Printf("request failed: %v", failure)

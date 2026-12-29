@@ -6,6 +6,6 @@ export default defineConfig({
   server: {
     port: 5173,
     // Dev only: forward /api to the Go server so there's no CORS setup.
-    proxy: { '/api': 'http://localhost:8080' },
+    proxy: { '/api': 'http://localhost:8080', '/auth': 'http://localhost:8080' },
   },
 });

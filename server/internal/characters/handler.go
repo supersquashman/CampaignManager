@@ -1,9 +1,11 @@
 package characters
 
 import (
+	"fmt"
 	"net/http"
 
 	"campaign/internal/httpx"
+	"campaign/internal/users"
 )
 
 type Handler struct{ service *Service }
@@ -45,10 +47,13 @@ func (handler *Handler) list(writer http.ResponseWriter, request *http.Request) 
 func (handler *Handler) create(writer http.ResponseWriter, request *http.Request) {
 	var draft Character
 	if failure := httpx.DecodeJSON(writer, request, &draft); failure != nil {
+		fmt.Println(failure)
 		httpx.Error(writer, http.StatusBadRequest, "invalid JSON body")
 		return
 	}
-	created, failure := handler.service.Create(request.Context(), draft)
+	// created, failure := handler.service.Create(request.Context(), draft)
+	actor, _ := users.FromContext(request.Context()) // always set behind auth.Require
+	created, failure := handler.service.Create(request.Context(), actor, draft)
 	if failure != nil {
 		httpx.WriteFailure(writer, failure)
 		return

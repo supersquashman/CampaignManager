@@ -26,15 +26,15 @@ import { describeClasses, rankedMissions } from './characters.helpers';
 // }
 
 export function CharacterCard({ character, onOpen }: { character: Character; onOpen: () => void }) {
-  const [topMission] = rankedMissions(character.preferredMissions);
+  const [topMission] = rankedMissions(character.PreferredMissions);
 
   return (
     <button class="card" onClick={onOpen} aria-haspopup="dialog">
       <h3>{character.name}</h3>
       {/* <h3>{character.ClassLevels}</h3> */}
       <p class="card-meta">{describeClasses(character.ClassLevels)}</p>
-      {/* {console.log(character)} */}
-      {character.hometown && <p class="card-summary">From {character.hometown}</p>}
+      {console.log(character)}
+      {character.Hometown && <p class="card-summary">From {character.Hometown}</p>}
       
       {/* <MapList title="Class Levels" entries={character.ClassLevels} /> */}
        {/* <MapListItemized title="Preferred Missions" entries={character.preferredMissions} /> */}

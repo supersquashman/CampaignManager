@@ -1,25 +1,37 @@
 import { useState } from 'preact/hooks';
+import { useAuth } from '../../core/auth';
 import { ApiError } from '../../core/http';
+import { useFetch } from '../../core/use-fetch';
 import { Field } from '../../shared/components/field';
 import { Modal } from '../../shared/components/modal';
 import { PairEditor, pairsToObject, type Pair } from '../../shared/components/pair-editor';
+import { usersService } from '../users/users.service';
 import { charactersService } from './characters.service';
-import { CHARACTER_TYPES, PARTY_ROLES, ROLE_ORDINALITY, STARTING_TOWNS, type Character, type CharacterType } from './characters.types';
+import { CHARACTER_CLASSES, CHARACTER_TYPES, MISSION_TYPES, PARTY_ROLES, ROLE_ORDINALITY, STARTING_TOWNS, type Character, type CharacterType } from './characters.types';
 
 interface CharacterFormProps {
+  /** Present when editing an existing character; absent when adding. */
+  character?: Character;
   initialType: CharacterType;
   onSaved: (created: Character) => void;
   onClose: () => void;
 }
 
-export function CharacterForm({ initialType, onSaved, onClose }: CharacterFormProps) {
-  const [values, setValues] = useState({ name: '', characterType: initialType as string, hometown: '', starting_town: '' });
+export function CharacterForm({ initialType, onSaved, onClose, character }: CharacterFormProps) {
+  const { currentUser } = useAuth();
+  const [values, setValues] = useState({ name: '', characterType: initialType as string, hometown: '', starting_town: '', owner: String(currentUser?.id ?? '') });
   const [classPairs, setClassPairs] = useState<Pair[]>([{ label: '', value: '1' }]);
   const [missionPairs, setMissionPairs] = useState<Pair[]>([{ label: '', value: '' }]);
   const [rolePairs, setRolePairs] = useState<Pair[]>([{ label: '', value: '' }]);
   const [problems, setProblems] = useState<Record<string, string>>({});
   const [failure, setFailure] = useState('');
   const [saving, setSaving] = useState(false);
+  
+  const editing = character !== undefined;
+  const isAdmin = Boolean(currentUser?.is_admin);
+  // Only admins creating a character get to pick another owner; transfers happen in their own dialog.
+  const showOwner = isAdmin && !editing;
+  const directory = useFetch((signal) => (showOwner ? usersService.list(signal) : Promise.resolve([])), [showOwner]);
 
   const bind = (field: keyof typeof values) => ({
     value: values[field],
@@ -37,12 +49,13 @@ export function CharacterForm({ initialType, onSaved, onClose }: CharacterFormPr
       );
       const created = await charactersService.create({
         name: values.name,
-        characterType: values.characterType as CharacterType,
+        CharacterType: values.characterType as CharacterType,
         ClassLevels: classLevels,
-        preferredMissions: pairsToObject(missionPairs, true),
-        partyRoles: pairsToObject(rolePairs),
-        hometown: values.hometown.trim() || undefined,
-        starting_town: values.starting_town.trim() || undefined,
+        PreferredMissions: pairsToObject(missionPairs, true),
+        PartyRoles: pairsToObject(rolePairs),
+        Hometown: values.hometown.trim() || undefined,
+        StartingTown: values.starting_town.trim() || undefined,
+        OwnerUserId: showOwner && values.owner ? Number(values.owner) : undefined,
       });
       onSaved(created);
     } catch (caught) {
@@ -72,11 +85,25 @@ export function CharacterForm({ initialType, onSaved, onClose }: CharacterFormPr
           </Field>
         </div>
 
+        {showOwner && (
+          <Field label="Owner" error={problems.owner_user_id}>
+            <select {...bind('owner')}>
+              {(directory.data ?? []).map((user) => (
+                <option key={user.id} value={user.id}>
+                  {user.display_name} (@{user.handle})
+                  {user.id === currentUser?.id ? ' — you' : ''}
+                </option>
+              ))}
+            </select>
+          </Field>
+        )}
+
         <PairEditor
           title="Class levels *"
           labelHeading="Class"
           valueHeading="Level"
           numeric
+          rankLabels={CHARACTER_CLASSES}
           requireFirst
           pairs={classPairs}
           onChange={setClassPairs}
@@ -86,6 +113,7 @@ export function CharacterForm({ initialType, onSaved, onClose }: CharacterFormPr
           title="Preferred missions (most preferred first)"
           labelHeading="Rank"
           valueHeading="Mission type"
+          valueOptions={MISSION_TYPES}
           ranked
           pairs={missionPairs}
           onChange={setMissionPairs}

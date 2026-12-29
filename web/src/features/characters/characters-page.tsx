@@ -68,7 +68,7 @@ export function CharactersPage() {
 
   function handleSaved(created: Character) {
     setAdding(false);
-    setCharacterType(created.characterType); // jump to the tab the new character lives in
+    setCharacterType(created.CharacterType); // jump to the tab the new character lives in
     setReloadCount((current) => current + 1);
   }
 

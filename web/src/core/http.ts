@@ -13,7 +13,11 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
     ...init,
     headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...init.headers },
   });
-  if (!res.ok) throw new ApiError(res.status, `${res.status} ${res.statusText}`);
+  if (!res.ok) {
+    // The server sends {error: "..."} or, for 422, {errors: {field: "..."}}.
+    const body = (await res.json().catch(() => ({}))) as { error?: string; errors?: Record<string, string> };
+    throw new ApiError(res.status, body.error ?? `${res.status} ${res.statusText}`, body.errors);
+  }
   return res.status === 204 ? (undefined as T) : ((await res.json()) as T);
 }
 

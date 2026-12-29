@@ -1,3 +1,4 @@
 web/node_modules
 server/bin/server
 server/internal/ui/dist/assets/index-*.js
+server/bin/server
